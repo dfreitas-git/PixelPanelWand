@@ -36,7 +36,7 @@
       +Yaw   = clockwise viewed from above
       -Yaw   = counterclockwise viewed from above
 
-    The wand has a single momentary-contact button used to switch between modes.  Also, 
+    The wand has a single momentary-contact button used for menu push/pop.  Also, 
     on boot, if the button is held vor ~2.5 seconds we will enter a calibration routine 
     where the wand is oriented around all six directions (+/-X, +/-Y, +/-Z) and lying still
     to calibrate the accelerometer and gyro (and eventually the magnetometer).  The offset
@@ -58,10 +58,13 @@
 #include "GestureRecognizer.h"
 #include "Wand.h"
 #include "WandProtocol.h"
+#include "ClickButton.h"
+#include "OutgoingEvents.h"
 
 // Class Instances 
 Wand wand;
-WandMode currentMode = WandMode::Scene;
+ClickButton clickButton(BUTTON_PIN);
+OutgoingEvents outgoingEvents;
 WandIMU wandIMU(Wire, 0x68);
 PoseEstimator poseEstimator;
 MotionEstimator motionEstimator;
@@ -70,7 +73,6 @@ WandRadio wandRadio;
 
 // Prototypes
 bool calibrationRequestedAtBoot();
-static bool modeButtonPressed();
 
 // For ESP-NOW
 uint32_t lastRadioUs = 0;
@@ -137,6 +139,8 @@ void setup()
     // Create a sessionID that will be monitored by the PixePanel to be sure both
     // are running from the same start (i.e. that one didn't get re-booted)
     sessionId = esp_random();
+    // Start click detection after the boot calibration button handling.
+    // Also initialized on the first normal loop below, after gyro calibration.
 }
 
 
@@ -151,32 +155,26 @@ void loop() {
         return;
     }
 
-    // Toggle the current mode (scene for displaying animations, panel for setting system parameters)
-    if (modeButtonPressed()) {
-        wand.toggleMode();
-        currentMode = wand.getMode();
-
-        if(DEBUG_PRINT >= 1) {
-            Serial.print("Toggle wand mode to: ");
-            if(currentMode == WandMode::Panel) {
-                Serial.println("Panel");
-            } else {
-                Serial.println("Scene");
-            }
-        }
-        // Temporary code to flash the LED if the button is pushed (just for testing- dlf)
-        //wand.setFlashingLED(3,250,200,0,128);  // Flash Purple
+    // Only initialize the click detector after calibration is finished.
+    static bool clickDetectorReady = false;
+    if (!clickDetectorReady) {
+        clickButton.begin();
+        clickDetectorReady = true;
+    }
+    const ButtonClick click = clickButton.update();
+    if (click == ButtonClick::Single) {
+        outgoingEvents.enqueue(WandGesture::ButtonSingle, millis());
+        if (DEBUG_PRINT >= 1) Serial.println(F("Button: SINGLE"));
+    } else if (click == ButtonClick::Double) {
+        outgoingEvents.enqueue(WandGesture::ButtonDouble, millis());
+        if (DEBUG_PRINT >= 1) Serial.println(F("Button: DOUBLE"));
     }
 
-    if(wand.getFlashingState()) {
+    if (wand.getFlashingState()) {
         wand.updateLED();
     } else {
-        // Idle with dim blue for Scene, Red if we are doing panel commands
-        if(wand.getMode() == WandMode::Scene) {
-            wand.setLED(0,0,35);
-        } else {
-            wand.setLED(35,0,0);
-        }
+        // No wand-owned Panel/Scene mode in the new UI.
+        wand.setLED(0, 0, 35);
     }
 
     if (millis() - lastImuReadMs >= IMU_READ_INTERVAL_MS) {
@@ -195,33 +193,24 @@ void loop() {
                 const WandMotion &motion = motionEstimator.getMotion();
                 gestureRecognizer.update(imu,pose,motion,dt);
 
-                static uint32_t lastLEDSequence = 0;
+                static uint32_t lastRecognizedSequence = 0;
                 const GestureEvent& event = gestureRecognizer.getEvent();
-                
-                // If the sequence number has changed it means we got a new gesture event
                 if (event.eventSequence != 0 &&
-                    event.eventSequence != lastLEDSequence) {
-                
-                    lastLEDSequence = event.eventSequence;
-                
+                    event.eventSequence != lastRecognizedSequence) {
+                    lastRecognizedSequence = event.eventSequence;
+                    outgoingEvents.enqueue(event.gesture, event.eventTimestampMs,
+                                           event.swipeDirection);
+
                     switch (event.gesture) {
                         case WandGesture::ThrustIn:
-                            wand.setFlashingLED(1,250,0,128,0);  // Flash green once
+                            wand.setFlashingLED(1,250,0,128,0);
                             break;
-                
                         case WandGesture::ThrustOut:
-                            wand.setFlashingLED(2,250,0,128,0);  // Flash green twice
+                            wand.setFlashingLED(2,250,0,128,0);
                             break;
-                
-                        default:
-                            break;
+                        default: break;
                     }
                 }
-
-                wandPacket.gesture = event.gesture;
-                wandPacket.eventSequence = event.eventSequence;
-                wandPacket.eventTimestampMs = event.eventTimestampMs;
-                wandPacket.swipeDirection = event.swipeDirection;
 
             }
             lastUpdateUs = nowUs;
@@ -240,7 +229,7 @@ void loop() {
                 wandPacket.sessionId   =  sessionId;
                 wandPacket.packetSequence    = packetSequence++;
                 wandPacket.packetTimestampMs = millis();
-                wandPacket.mode = currentMode;
+                wandPacket.mode = WandMode::Scene; // Legacy protocol field, ignored by panel
 
                 // Get the pose parameters
                 wandPacket.roll  = pose.roll;
@@ -255,12 +244,17 @@ void loop() {
                 wandPacket.vy = motion.vy;
                 wandPacket.vz = motion.vz;
 
+                // Publish motion and button events from one sequence stream.
+                // All fields are initialized on each radio packet.
+                outgoingEvents.fill(wandPacket);
                 if (!wandRadio.send(wandPacket)) {
                     espNowFails++;
                     if(DEBUG_PRINT >= 1) {
                         Serial.print(F("ESP-NOW send fail count: ")); Serial.println(espNowFails);
                     }
                     wand.setFlashingLED(1,250,200,0,128);  // Flash Purple if we lose a packet
+                } else {
+                    outgoingEvents.sentSuccessfully();
                 }
             
             }
@@ -362,28 +356,3 @@ bool calibrationRequestedAtBoot()
     return false;
 }
 
-// Returns true once for each debounced button press
-static bool modeButtonPressed() {
-    static bool lastReading = HIGH;
-    static bool stableState = HIGH;
-    static uint32_t lastChangeMs = 0;
-
-    constexpr uint32_t DEBOUNCE_MS = 20;
-
-    bool reading = digitalRead(BUTTON_PIN);
-    uint32_t now = millis();
-
-    if (reading != lastReading)
-        lastChangeMs = now;
-
-    lastReading = reading;
-
-    if ((now - lastChangeMs >= DEBOUNCE_MS) &&
-        (reading != stableState)) {
-
-        stableState = reading;
-        return stableState == LOW;
-    }
-
-    return false;
-}

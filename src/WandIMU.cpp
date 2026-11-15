@@ -18,6 +18,10 @@ bool WandIMU::begin()
         return false;
     }
 
+    imu.setGyroRange(MPU9250::GYRO_RANGE_1000DPS);
+    imu.setDlpfBandwidth(MPU9250::DLPF_BANDWIDTH_184HZ);
+    imu.setSrd(4);  //200 hz sample rate
+
     if (loadCalibration()) {
         Serial.println(F("IMU calibration loaded."));
         printCalibration();

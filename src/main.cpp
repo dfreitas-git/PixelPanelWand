@@ -141,6 +141,16 @@ void setup()
     sessionId = esp_random();
     // Start click detection after the boot calibration button handling.
     // Also initialized on the first normal loop below, after gyro calibration.
+
+    Wire.beginTransmission(0x68);
+    Wire.write(0x19);  // SMPLRT_DIV
+    Wire.endTransmission(false);
+
+    Wire.requestFrom((uint8_t)0x68, (uint8_t)1);
+    if (Wire.available()) {
+        uint8_t divider = Wire.read();
+        Serial.printf("MPU9250 SMPLRT_DIV = %u\n", divider);
+    }
 }
 
 
@@ -177,12 +187,34 @@ void loop() {
         wand.setLED(0, 0, 35);
     }
 
+    // debug array to hold gyro results 
+    #ifdef MONITOR_GYRO
+    static float gyroResX[200];
+    static float gyroResY[200];
+    static float gyroResZ[200];
+    static float gyroResDt[200];
+    static int gyroResIndex = 0;
+    static bool logGyro = false;
+    #endif
+
     if (millis() - lastImuReadMs >= IMU_READ_INTERVAL_MS) {
         WandPacket wandPacket{};
         if (wandIMU.read(imu)) {
+
             uint32_t nowUs = micros();
             if (lastUpdateUs != 0) {
                 float dt = (nowUs - lastUpdateUs) * 1.0e-6f;
+
+                // store gyro results
+                #ifdef MONITOR_GYRO
+                if(logGyro && gyroResIndex < 200) {
+                    gyroResX[gyroResIndex] = imu.gx;
+                    gyroResY[gyroResIndex] = imu.gy;
+                    gyroResZ[gyroResIndex] = imu.gz;
+                    gyroResDt[gyroResIndex] = dt*1000;   //in mS
+                    gyroResIndex++;
+                }
+                #endif
 
                 poseEstimator.update(imu, dt);
                 poseUpdated = true;
@@ -204,6 +236,12 @@ void loop() {
                     switch (event.gesture) {
                         case WandGesture::ThrustIn:
                             wand.setFlashingLED(1,250,0,128,0);
+
+                            // start gyro logging
+                            #ifdef MONITOR_GYRO
+                            logGyro = true;
+                            Serial.println("Start Gyro Logging");
+                            #endif
                             break;
                         case WandGesture::ThrustOut:
                             wand.setFlashingLED(2,250,0,128,0);
@@ -330,6 +368,20 @@ void loop() {
         }
         lastImuReadMs=millis();
     }
+
+    // print once 
+    #ifdef MONITOR_GYRO
+    if(logGyro && gyroResIndex == 200) {
+        for (int i=0; i<200; i++) {
+            Serial.print("Gx= "); Serial.print(gyroResX[i]); Serial.print("  ");
+            Serial.print("Gy= "); Serial.print(gyroResY[i]); Serial.print("  ");
+            Serial.print("Gz= "); Serial.print(gyroResZ[i]); Serial.print("  ");
+            Serial.print("dt= "); Serial.print(gyroResDt[i]); Serial.println();
+        }
+        logGyro = false;
+        gyroResIndex = 0;
+    }
+    #endif
 }
 
 bool calibrationRequestedAtBoot()

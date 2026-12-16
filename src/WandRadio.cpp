@@ -1,5 +1,6 @@
 
 #include "WandRadio.h"
+#include "Globals.h"
 
 
 bool WandRadio::begin(const uint8_t panelMac[6])
@@ -54,12 +55,17 @@ bool WandRadio::send(const WandPacket &wandPacket)
     }
 
     esp_err_t result = esp_now_send(
-        peerMac,
-        reinterpret_cast<const uint8_t *>(&wandPacket),
-        sizeof(wandPacket)
-    );
+                           peerMac, 
+                           reinterpret_cast<const uint8_t*>(&wandPacket),
+                           sizeof(wandPacket));
+
+    if (DEBUG_PRINT == 4 && result != ESP_OK) {
+        Serial.printf("%lu ESP-NOW: %s (0x%x)\n", millis(),
+                  esp_err_to_name(result), static_cast<unsigned>(result));
+    }
 
     return result == ESP_OK;
+
 }
 
 

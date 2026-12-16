@@ -1,8 +1,15 @@
 
 #pragma once
 
-#define DEBUG_PRINT 0   // 0 - no debug print, 1 - one level of print, 2 - more detail, 3 even more detail, 4 wand click tracing
-//#define MONITOR_GYRO    // uncomment to enable a 200ms trace of gyro values to be printed after a thrustIn gesture
+// 0 - no debug print 
+// 1 - print once a second 
+// 2 - Print pose info contuniously when button pushed
+// 3 - Wand click and radio tracing
+#define DEBUG_PRINT 0   
+
+// Uncomment to enable a 200ms trace of gyro values to be printed after a thrustIn gesture
+// Using a separate #define here as enabling this creates four 200 entry arrays to hold the results...
+//#define MONITOR_GYRO    
 
 constexpr float G = 9.80665f;
 

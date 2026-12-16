@@ -305,10 +305,9 @@ void loop() {
             
             }
     
-            
             // Debug printing - once a second so we don't fill the serial monitor too quickly
             // or full 50hz if pushing the button (not debounced)
-            if ((digitalRead(BUTTON_PIN) == 0 && DEBUG_PRINT == 2) || (DEBUG_PRINT == 3 && poseUpdated && millis() - lastPrintMs >= 1000)) {
+            if ((digitalRead(BUTTON_PIN) == 0 && DEBUG_PRINT == 2) || (DEBUG_PRINT == 1 && poseUpdated && millis() - lastPrintMs >= 1000)) {
                 lastPrintMs = millis();
     
                 const WandPose &pose = poseEstimator.getPose();

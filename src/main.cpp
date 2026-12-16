@@ -171,13 +171,21 @@ void loop() {
         clickButton.begin();
         clickDetectorReady = true;
     }
+
     const ButtonClick click = clickButton.update();
+
     if (click == ButtonClick::Single) {
-        outgoingEvents.enqueue(WandGesture::ButtonSingle, millis());
-        if (DEBUG_PRINT >= 1) Serial.println(F("Button: SINGLE"));
+        uint32_t now = millis();
+        bool queued = outgoingEvents.enqueue(WandGesture::ButtonSingle, now);
+        if (DEBUG_PRINT == 4) {
+            Serial.printf("%lu QUEUE: ButtonSingle %s\n", now, queued ? "OK" : "FULL");
+        }
     } else if (click == ButtonClick::Double) {
-        outgoingEvents.enqueue(WandGesture::ButtonDouble, millis());
-        if (DEBUG_PRINT >= 1) Serial.println(F("Button: DOUBLE"));
+        uint32_t now = millis();
+        bool queued = outgoingEvents.enqueue(WandGesture::ButtonDouble, now);
+        if (DEBUG_PRINT == 4) {
+            Serial.printf("%lu QUEUE: ButtonDouble %s\n", now, queued ? "OK" : "FULL");
+        }
     }
 
     if (wand.getFlashingState()) {
@@ -287,7 +295,7 @@ void loop() {
                 outgoingEvents.fill(wandPacket);
                 if (!wandRadio.send(wandPacket)) {
                     espNowFails++;
-                    if(DEBUG_PRINT >= 1) {
+                    if(DEBUG_PRINT == 1) {
                         Serial.print(F("ESP-NOW send fail count: ")); Serial.println(espNowFails);
                     }
                     wand.setFlashingLED(1,250,200,0,128);  // Flash Purple if we lose a packet

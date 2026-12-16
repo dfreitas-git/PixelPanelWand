@@ -1,7 +1,7 @@
 
 #pragma once
 
-#define DEBUG_PRINT 0   // 0 - no debug print, 1 - one level of print, 2 - more detail, 3 even more detail
+#define DEBUG_PRINT 0   // 0 - no debug print, 1 - one level of print, 2 - more detail, 3 even more detail, 4 wand click tracing
 //#define MONITOR_GYRO    // uncomment to enable a 200ms trace of gyro values to be printed after a thrustIn gesture
 
 constexpr float G = 9.80665f;

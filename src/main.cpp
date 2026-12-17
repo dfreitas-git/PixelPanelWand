@@ -82,7 +82,6 @@ uint32_t lastUpdateUs = 0;
 uint32_t lastImuReadMs = 0;
 uint32_t lastPrintMs = 0;
 bool poseUpdated = false;
-uint32_t espNowFails = 0;
 
 // Used for synchronizaton between Wand and Panel
 uint32_t sessionId;
@@ -294,15 +293,10 @@ void loop() {
                 // All fields are initialized on each radio packet.
                 outgoingEvents.fill(wandPacket);
                 if (!wandRadio.send(wandPacket)) {
-                    espNowFails++;
-                    if(DEBUG_PRINT == 1) {
-                        Serial.print(F("ESP-NOW send fail count: ")); Serial.println(espNowFails);
-                    }
                     wand.setFlashingLED(1,250,200,0,128);  // Flash Purple if we lose a packet
                 } else {
-                    outgoingEvents.sentSuccessfully();
+                    outgoingEvents.acceptedForTransmission();
                 }
-            
             }
     
             // Debug printing - once a second so we don't fill the serial monitor too quickly
@@ -374,6 +368,15 @@ void loop() {
             }
         }
         lastImuReadMs=millis();
+    }
+
+    if (DEBUG_PRINT == 3) {
+        static uint32_t lastStatsMs = millis();
+
+        if (millis() - lastStatsMs >= 5000) {
+            lastStatsMs = millis();
+            wandRadio.printStats();
+        }
     }
 
     // print once 

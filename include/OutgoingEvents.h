@@ -28,9 +28,10 @@ public:
         packet.swipeDirection = e.swipeDirection;
     }
 
-    void sentSuccessfully() {
+    void acceptedForTransmission() {
         if (!count_) return;
         if (++repeats_ < REPEAT_COUNT) return;
+    
         lastSent_ = queue_[head_];
         head_ = (head_ + 1) % CAPACITY;
         --count_;

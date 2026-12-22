@@ -51,7 +51,8 @@ wand is built, or after changing its IMU. They are saved in ESP32 non-volatile
 storage (NVS) using Preferences. The values are loaded during `begin()` if the
 stored calibration version and values pass validation.
 
-To enter calibration, enable serial debugging and hold the button during boot
+To enter calibration, connect a USB-C cable to the Seeed Xaio, enable serial debugging
+(see [Globals.h](../include/Globals.h)) and hold the button during boot
 for about 2.5 seconds. Follow the serial-monitor prompts. For each of the six
 orientations, place the wand motionless, then press and release the button.
 The code averages 200 samples per position, nominally 10 ms apart.
@@ -92,4 +93,5 @@ is not saved to the accelerometer calibration record.
   by wrist rotation. The offset is not zero, which is important when distinguishing
   wrist-flick swipes from translational gestures.
 - No absolute position tracking or magnetometer-based yaw correction is currently
-  performed.
+  performed.  This means yaw results will drift significantly and should be avoided
+  until a correction method is added to the project.

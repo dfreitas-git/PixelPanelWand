@@ -49,10 +49,13 @@ paths produce one `Swipe` event containing a continuous angle in radians
 
 ## Tuning parameters
 
-The following are the values in the supplied `GestureRecognizer.h`. They are
-empirical tuning parameters, not physical constants.
+The following are the values are defined in `GestureRecognizer.h`. They are
+empirical tuning parameters, not physical constants.  The values in this table are representative 
+of a tested configuration and are provided to illustrate the relative magnitudes of the tuning 
+parameters. These parameters may change as gesture recognition is refined. Refer to 
+[GestureRecognizer.h](../include/GestureRecognizer.h) for the current values used by the firmware.
 
-| Purpose | Parameter | Current value |
+| Purpose | Parameter | Typical value |
 | --- | --- | --- |
 | Thrust start | `THRUST_START_ACCEL` | 1.5 m/s² |
 | Axial/lateral start ratio | `THRUST_START_AXIAL_RATIO` | 0.70 |

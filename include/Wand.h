@@ -6,24 +6,6 @@
 #include "WandProtocol.h"
 #include "GestureRecognizer.h"
 
-
-struct WandState {
-    float roll;
-    float pitch;
-    float yaw;
-
-    float ax;
-    float ay;
-    float az;
-
-    float vx;
-    float vy;
-    float vz;
-
-    WandMode mode;
-    GestureEvent gesture;
-};
-
 class Wand {
 public:
 

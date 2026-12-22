@@ -26,7 +26,3 @@ The main program configures the channels for 4 kHz, 8-bit PWM.
   [README LED table](../README.md#wand-boot-up-and-controls).
 - Flashing is non-blocking. When no flash sequence is in progress during
   normal operation, `main.cpp` restores the dim blue ready indication.
-- The header still contains a legacy `WandState`, mode field, and internal
-  recognizer. The active motion recognizer and pose/motion state used by
-  the current main loop are independent objects, as shown in the
-  [software architecture](./SoftwareArchitecture.md).

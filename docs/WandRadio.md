@@ -80,8 +80,8 @@ purposes.
 ## Troubleshooting
 
 - Enable serial debugging and set `DEBUG_PRINT = 3` to display transport
-  statistics every five seconds. Use `DEBUG_PRINT = 4` to trace immediate
-  submission errors.
+  statistics every five seconds (set in [Globals.h](../include/Globals.h)). 
+  Use `DEBUG_PRINT = 4` to trace immediate submission errors .
 - Ensure the station MAC addresses and protocol versions match the paired
   devices, and that the antennas have adequate separation from wiring.
 - During wand testing, moving the sheet antenna away from the tip LED wiring

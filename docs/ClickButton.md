@@ -7,7 +7,7 @@
 ## Responsibility
 
 ClickButton handles the electrical debounce and decoding of the user's
-momentary-contact switch. The input is active-low (using the internal pull-up).
+momentary-contact switch. The input is active-low (using the ESP32's internal pull-up).
 The main loop calls `update()` on each normal iteration.
 
 The trick with a single button is that we cannot immediately classify the
@@ -43,6 +43,7 @@ between a responsive single click and enough time for a comfortable double-click
   `ButtonDouble` records and queues them with [OutgoingEvents](./OutgoingEvents.md).
 - The boot-time calibration hold and calibration prompts use separate button
   handling; normal click detection begins only after gyro calibration.
-- DEBUG_PRINT value 4 enables the button transition and timing traces used during
+- DEBUG_PRINT value 4 (in [Globals.h](../include/Globals.h))
+  enables the button transition and timing traces used during
   debugging. A replacement physical switch and the shorter double-click window
   improved reliability during testing.

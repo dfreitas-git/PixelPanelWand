@@ -110,7 +110,7 @@ in `platformio.ini`.
 | Serial monitor | 115200 baud |
 | USB build flags | `ARDUINO_USB_MODE=1`, `ARDUINO_USB_CDC_ON_BOOT=1` |
 
-The shared library must be present relative to the project directory:
+The shared library (files can be found at: https://github.com/dfreitas-git/MyLibraries) must be present relative to the project directory:
 
 ```text
 PixelPanelWand/
@@ -137,10 +137,12 @@ MyLibraries/
 5. Test startup on USB and on battery alone, then check radio reception and
    calibration.
 
-The current `platformio.ini` does not pin the Espressif platform version. Preserve
-the known-working local toolchain version when reproducing the build, especially
-because the firmware uses the channel-based Arduino LEDC API and the older
-ESP-NOW send-callback signature.
+The current `platformio.ini` has the pinned Espressif platform version and library versions. 
+Note that MyLibraries is a separate git repository that has been tagged.  After creating your
+local git repository with git init, you can use "git checkout \<tag-version\>" to populate 
+the MyLibraries files.
+Preserve these known-working local toolchain and librarie versions when reproducing the build, especially
+because the firmware uses the channel-based Arduino LEDC API and the older ESP-NOW send-callback signature.
 
 ## Credits
 

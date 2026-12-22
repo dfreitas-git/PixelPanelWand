@@ -40,7 +40,11 @@ uncomfortable for the user, but made rework somewhat painful because the parts
 are semi-permanently installed. If I build another wand, I would rethink the
 mounting of the switch and the XIAO to make them easier to disassemble. The
 switch/button in particular is likely to wear or fail (which it did once during
-testing).
+testing).  
+
+Once the Seeed Xaio is in place it is almost impossible to access its pins.  
+It would have been good to stub out some access wires, on one or two unused GPIO
+pins, to use for sync pulse signals for debugging with an oscilloscope.
 
 I included a heat sink on the XIAO because the radio can create a noticeable
 load in the enclosed shell. A future shell revision might include vent slots

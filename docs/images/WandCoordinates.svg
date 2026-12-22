@@ -17,7 +17,7 @@
 <rect x="313" y="77" width="274" height="331" rx="10" fill="#f4f6f8" stroke="#b8c5d0" stroke-width="1.4"/>
 <rect x="606" y="77" width="274" height="331" rx="10" fill="#f4f6f8" stroke="#b8c5d0" stroke-width="1.4"/>
 <text x="157" y="108" text-anchor="middle" font-size="19" font-weight="700" style="fill:#183149">Rear view</text>
-<text x="157" y="131" text-anchor="middle" font-size="15" font-weight="400" style="fill:#43596b">Looking toward the tip</text>
+<text x="157" y="131" text-anchor="middle" font-size="15" font-weight="400" style="fill:#43596b">Looking at the power-switch</text>
 <circle cx="145" cy="248" r="55" fill="#dce4ea" stroke="#8194a5" stroke-width="2"/>
 <circle cx="145" cy="248" r="24" fill="#ffffff" stroke="#8194a5" stroke-width="1.3"/>
 <circle cx="145" cy="248" r="10" fill="white" stroke="#b74942" stroke-width="2"/>
@@ -30,7 +30,7 @@
 <text x="153" y="165" text-anchor="start" font-size="18" font-weight="700" style="fill:#347353">+Roll</text>
 <text x="145" y="389" text-anchor="middle" font-size="16" font-weight="650" style="fill:#b74942">+X into page (⊗)</text>
 <text x="450" y="108" text-anchor="middle" font-size="19" font-weight="700" style="fill:#183149">Side view</text>
-<text x="450" y="131" text-anchor="middle" font-size="15" font-weight="400" style="fill:#43596b">Tip points right</text>
+<text x="450" y="131" text-anchor="middle" font-size="15" font-weight="400" style="fill:#43596b">Tip right</text>
 <path d="M341 228 H452 L548 240 L558 248 L548 256 L452 268 H341 Z" fill="#dce4ea" stroke="#8194a5" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="369" y="223" width="25" height="8" rx="3" fill="white" stroke="#8194a5" stroke-width="1.4"/>
 <path d="M399 248 H575" fill="none" stroke="#b74942" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#x)"/>
@@ -40,9 +40,9 @@
 <path d="M399 248 L535 176" fill="none" stroke="#347353" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <path d="M553 243 Q563 210 538 181" fill="none" stroke="#347353" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#green)"/>
 <text x="489" y="171" text-anchor="start" font-size="18" font-weight="700" style="fill:#347353">+Pitch</text>
-<text x="450" y="389" text-anchor="middle" font-size="16" font-weight="650" style="fill:#43596b">Tip moves up</text>
+<text x="450" y="389" text-anchor="middle" font-size="16" font-weight="650" style="fill:#43596b">-Y Into page</text>
 <text x="743" y="108" text-anchor="middle" font-size="19" font-weight="700" style="fill:#183149">Top view</text>
-<text x="743" y="131" text-anchor="middle" font-size="15" font-weight="400" style="fill:#43596b">Tip points up</text>
+<text x="743" y="131" text-anchor="middle" font-size="15" font-weight="400" style="fill:#43596b">Tip up</text>
 <path d="M721 335 L721 242 L735 170 L743 160 L751 170 L765 242 L765 335 Z" fill="#dce4ea" stroke="#8194a5" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="743" cy="274" r="13" fill="white" stroke="#8194a5" stroke-width="1.4"/>
 <path d="M743 271 V148" fill="none" stroke="#b74942" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#x)"/>

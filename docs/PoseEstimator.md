@@ -16,7 +16,16 @@ reliable orientation. Gyro integration responds quickly to rotation but drifts
 over time. The accelerometer provides a long-term gravity reference for pitch
 and roll, but movement acceleration can corrupt that reference.
 
+The following illustration shows an example of how lateral acceleration introduces an apparent tilt error in 
+the accelerometer-based orientation estimate, even though the actual orientation of the sensor remains unchanged.
+
+![How movement acceleration affects tilt result](./images/AccelerometerTiltError.svg)
+
 ## Complementary filter
+The choice to implement an adaptive accelerometer weighting was driven by the fact that during a vigorous swipe or thrust, the 
+accelerometer is potentially least trustworthy at precisely the moment we want accurate orientation information.
+Measuring the magnitude of movement-acceleration we are able to apply accel-based correction, to the gyro estimation,
+in proportion to the amount of trust we have in the accelerometer results.
 
 ![Gyro prediction and accelerometer correction with magnitude-based trust](./images/PoseComplementaryFilter.svg)
 

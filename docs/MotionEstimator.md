@@ -10,6 +10,10 @@ MotionEstimator uses calibrated `IMUData`, the current `WandPose`, and the
 elapsed sample time to produce a `WandMotion` structure. The main loop calls
 `update()` after pose estimation and accesses the result using `getMotion()`.
 
+Motion estimation results are used by the GestureRecognizer to detect "Swipe-Left", 
+"Swipe-Right", "Swipe-Up" and "Swipe-Down" wand movements.  These gestures in turn
+can can be used to trigger effects in the PixelPanel games and animations.
+
 We need movement acceleration rather than the combined acceleration that the
 IMU measures, especially when the wand is tilted. We also need a useful
 estimate of recent movement velocity without allowing small errors to accumulate
@@ -48,8 +52,7 @@ The gravity-compensated Y and Z accelerations are rotated using roll to obtain
 lateral reference for swipe detection even when the wand is rolled.
 
 The active code computes these two signed components; the negative directions
-are represented by negative values. The `aLeft` and `aDown` fields in
-`WandMotion` are not currently assigned by `update()`.
+are represented by negative values. 
 
 ## Notable items
 

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="706" viewBox="0 0 900 706" role="img" aria-labelledby="title desc">
+  <title id="title">PixelPanelWand class and module overview</title>
+  <desc id="desc">main.cpp coordinates the independent modules grouped into motion sensing, user interface, and communication. Globals.h and WandProtocol.h are supporting headers. This is an organization diagram, not an inheritance or data-flow diagram.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #183149; }
+    .group { font-size: 17px; font-weight: 700; letter-spacing: 0.9px; }
+    .name { font-size: 23px; font-weight: 700; }
+    .summary { font-size: 17px; fill: #3d5266; }
+    .support-title { font-size: 16px; font-weight: 650; fill: #42546a; letter-spacing: .7px; }
+    .support-name { font-size: 20px; font-weight: 700; }
+    .support-summary { font-size: 16px; fill: #3d5266; }
+    .link { stroke: #60798e; stroke-width: 2; stroke-linejoin: round; fill: none; }
+    .motion { fill: #fff; stroke: #a5bed0; stroke-width: 1.3; }
+    .ui { fill: #fff; stroke: #b4c4b7; stroke-width: 1.3; }
+    .radio { fill: #fff; stroke: #c7b9da; stroke-width: 1.3; }
+  </style>
+  <rect x="1" y="1" width="898" height="704" rx="15" fill="#ffffff" stroke="#c4cfd8" stroke-width="2"/>
+  <!-- Top-level coordinator -->
+  <rect x="165" y="23" width="570" height="91" rx="12" fill="#183149"/>
+  <text x="450" y="55" text-anchor="middle" style="font-size:27px;font-weight:700;fill:#fff">main.cpp</text>
+  <text x="450" y="82" text-anchor="middle" style="font-size:17px;fill:#e6eef4">setup(), loop(), initialization and scheduling</text>
+  <text x="450" y="102" text-anchor="middle" style="font-size:14px;fill:#c9d9e7">Creates and coordinates the modules</text>
+
+  <!-- Lines to functional groups, not inheritance arrows -->
+  <path class="link" d="M450 114 V134 H234 V152 M450 134 H666 V152"/>
+  <circle cx="450" cy="134" r="3" fill="#60798e"/>
+
+  <!-- Left: four motion-processing modules -->
+  <rect x="22" y="152" width="424" height="391" rx="12" fill="#edf4f8" stroke="#a5bed0"/>
+  <text class="group" x="42" y="181" fill="#285b79">MOTION SENSING &amp; INTERPRETATION</text>
+
+  <rect class="motion" x="40" y="195" width="388" height="74" rx="8"/>
+  <text class="name" x="55" y="226">WandIMU</text>
+  <text class="summary" x="55" y="250">Sensor readings and calibration</text>
+
+  <rect class="motion" x="40" y="278" width="388" height="74" rx="8"/>
+  <text class="name" x="55" y="309">PoseEstimator</text>
+  <text class="summary" x="55" y="333">Orientation and complementary filter</text>
+
+  <rect class="motion" x="40" y="361" width="388" height="74" rx="8"/>
+  <text class="name" x="55" y="392">MotionEstimator</text>
+  <text class="summary" x="55" y="416">Gravity removal and velocity estimates</text>
+
+  <rect class="motion" x="40" y="444" width="388" height="74" rx="8"/>
+  <text class="name" x="55" y="475">GestureRecognizer</text>
+  <text class="summary" x="55" y="499">Thrust and swipe recognition</text>
+
+  <!-- Right: UI and radio; two functional areas, visually distinct -->
+  <rect x="454" y="152" width="424" height="201" rx="12" fill="#edf4ef" stroke="#b4c4b7"/>
+  <text class="group" x="474" y="181" fill="#345f43">USER INTERFACE</text>
+
+  <rect class="ui" x="472" y="195" width="388" height="68" rx="8"/>
+  <text class="name" x="487" y="224">ClickButton</text>
+  <text class="summary" x="487" y="247">Debounce and click classification</text>
+
+  <rect class="ui" x="472" y="272" width="388" height="68" rx="8"/>
+  <text class="name" x="487" y="301">Wand</text>
+  <text class="summary" x="487" y="324">Tip RGB LED and non-blocking flashes</text>
+
+  <!-- Connection from top-level to communication group, routed around UI -->
+  <path class="link" d="M666 134 H889 V367 H878"/>
+  <rect x="454" y="362" width="424" height="181" rx="12" fill="#f3eff8" stroke="#c7b9da"/>
+  <text class="group" x="474" y="389" fill="#624c85">COMMUNICATION</text>
+
+  <rect class="radio" x="472" y="401" width="388" height="63" rx="8"/>
+  <text class="name" x="487" y="427">OutgoingEvents</text>
+  <text class="summary" x="487" y="451">Pending button and gesture events</text>
+
+  <rect class="radio" x="472" y="472" width="388" height="63" rx="8"/>
+  <text class="name" x="487" y="498">WandRadio</text>
+  <text class="summary" x="487" y="522">ESP-NOW packet transmission</text>
+
+  <!-- Cross-cutting configuration / protocol definitions, not classes -->
+  <text class="support-title" x="22" y="578">SUPPORTING HEADERS</text>
+  <rect x="22" y="590" width="424" height="68" rx="8" fill="#f4f6f8" stroke="#b8c5d0" stroke-dasharray="5 3"/>
+  <text class="support-name" x="39" y="619">Globals.h</text>
+  <text class="support-summary" x="39" y="643">GPIO, debug flags and operating constants</text>
+  <rect x="454" y="590" width="424" height="68" rx="8" fill="#f4f6f8" stroke="#b8c5d0" stroke-dasharray="5 3"/>
+  <text class="support-name" x="471" y="619">WandProtocol.h</text>
+  <text class="support-summary" x="471" y="643">Shared wand/panel packet and event definitions</text>
+  <text x="450" y="684" text-anchor="middle" style="font-size:15px;fill:#52677a">Functional organization only; the lines do not represent C++ inheritance or data flow.</text>
+</svg>

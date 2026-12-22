@@ -3,13 +3,14 @@
 
 // 0 - no debug print 
 // 1 - print once a second 
-// 2 - Print pose info contuniously when button pushed
+// 2 - Print pose info continuously when button pushed
 // 3 - Wand click and radio tracing
 #define DEBUG_PRINT 0   
+#define ENABLE_SERIAL_DEBUG 0  // 1/0 Turn on/off Serial monitor - speeds boot time when we turn it off.
 
-// Uncomment to enable a 200ms trace of gyro values to be printed after a thrustIn gesture
+// Enable for a 200ms trace of gyro values to be printed after a thrustIn gesture
 // Using a separate #define here as enabling this creates four 200 entry arrays to hold the results...
-//#define MONITOR_GYRO    
+#define MONITOR_GYRO 0   // 1/0
 
 constexpr float G = 9.80665f;
 

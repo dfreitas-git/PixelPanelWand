@@ -1,51 +1,6 @@
 
-/*  PixelPanelWand:  ESP32 code written in the Arduino PlatformIO IDE.
+//  PixelPanelWand:  ESP32 code written in the Arduino PlatformIO IDE.
 
-    PixelPanelWand is the code that controls the hand-held wand that is used to control
-    the PixelPanel.  It has a 9-axis IMU (MPU9250) to measure the user's movements.  We 
-    send ESP-NOW packets to the PixelPanel to control the scenes and PixelPanel settings.
-
-    The wand operates in two modes:  Pose-mode and gesture-mode.  In pose-mode, information
-    about the location and attitude of the wand is transmitted to control effects in the 
-    currently displayed scene.  In gesture-mode the wand transmitts decoded gesture-commands
-    (swipe-up/down/left/right, thrust-in/out, circle-cw/ccw, etc.).  Thes commands are used
-    my the PixelPanel to execute control options (change scene, change brightness, change 
-    diffuser screen distance, etc.
-
-    Here are the wand coordinate definitions used in the code:
-
-    WAND COORDINATE / SIGN CONVENTION
-
-    Translation:
-      +X = forward / toward wand tip
-      -X = backward / toward handle
-
-      +Y = right
-      -Y = left
-
-      +Z = down
-      -Z = up
-
-    Rotation:
-      +Roll  = clockwise/right
-      -Roll  = counterclockwise/left
-
-      +Pitch = front/tip up
-      -Pitch = front/tip down
-
-      +Yaw   = clockwise viewed from above
-      -Yaw   = counterclockwise viewed from above
-
-    The wand has a single momentary-contact button used for menu push/pop.  Also, 
-    on boot, if the button is held vor ~2.5 seconds we will enter a calibration routine 
-    where the wand is oriented around all six directions (+/-X, +/-Y, +/-Z) and lying still
-    to calibrate the accelerometer and gyro (and eventually the magnetometer).  The offset
-    bias and scale factors are stored in non-volatile RAM using ESP Preferences.
-
-    I am collaborating with chatGPT in designing and coding this project.
-
-    dlf 9/9/2026
-*/
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -83,11 +38,12 @@ uint32_t lastImuReadMs = 0;
 uint32_t lastPrintMs = 0;
 bool poseUpdated = false;
 
-// Used for synchronizaton between Wand and Panel
+// Used for synchronization between Wand and Panel
 uint32_t sessionId;
 
 void setup()
 {
+    #if ENABLE_SERIAL_DEBUG
     Serial.begin(115200);
 
     // Wait for USB serial connection (min 2 seconds, max 5) so serial prints show up...
@@ -97,6 +53,9 @@ void setup()
 
     Serial.println();
     Serial.println(F("PixelPanel Wand"));
+    #else
+    delay(100);  // Leave 100ms for power supplies to stabilize
+    #endif
 
     pinMode(BUTTON_PIN, INPUT_PULLUP);
 
@@ -108,13 +67,18 @@ void setup()
     ledcAttachPin(led_green, GREEN_CHANNEL); 
     ledcAttachPin(led_blue, BLUE_CHANNEL); 
 
-    // Set LED red until calibration is done
-    wand.setLED(128,0,0);
+    // Turn off LED to minimize boot up current
+    wand.setLED(0,0,0);
 
     // Set up ESP-NOW
     if (!wandRadio.begin(PANEL_MAC)) {
+        #if ENABLE_SERIAL_DEBUG
         Serial.println(F("Fatal ESP-NOW initialization error."));
+        #endif
         while (true) {
+            wand.setLED(0,0,0);
+            delay(1000);
+            wand.setLED(255,150,0);  // flash yellow
             delay(1000);
         }
     }
@@ -122,11 +86,19 @@ void setup()
     bool doAccelCalibration = calibrationRequestedAtBoot();
 
     if (!wandIMU.begin()) {
+        #if ENABLE_SERIAL_DEBUG
         Serial.println(F("Fatal IMU error."));
+        #endif
         while (true) {
+            wand.setLED(0,0,0);
+            delay(1000);
+            wand.setLED(128,0,0);  // flash red
             delay(1000);
         }
     }
+
+    // Display constant RED during cal
+    wand.setLED(128,0,0);
 
     if (doAccelCalibration) {
         wandIMU.runAccelCalibration(BUTTON_PIN);
@@ -148,7 +120,9 @@ void setup()
     Wire.requestFrom((uint8_t)0x68, (uint8_t)1);
     if (Wire.available()) {
         uint8_t divider = Wire.read();
+        #if ENABLE_SERIAL_DEBUG
         Serial.printf("MPU9250 SMPLRT_DIV = %u\n", divider);
+        #endif
     }
 }
 
@@ -176,15 +150,19 @@ void loop() {
     if (click == ButtonClick::Single) {
         uint32_t now = millis();
         bool queued = outgoingEvents.enqueue(WandGesture::ButtonSingle, now);
+        #if ENABLE_SERIAL_DEBUG
         if (DEBUG_PRINT == 4) {
             Serial.printf("%lu QUEUE: ButtonSingle %s\n", now, queued ? "OK" : "FULL");
         }
+        #endif
     } else if (click == ButtonClick::Double) {
         uint32_t now = millis();
         bool queued = outgoingEvents.enqueue(WandGesture::ButtonDouble, now);
+        #if ENABLE_SERIAL_DEBUG
         if (DEBUG_PRINT == 4) {
             Serial.printf("%lu QUEUE: ButtonDouble %s\n", now, queued ? "OK" : "FULL");
         }
+        #endif
     }
 
     if (wand.getFlashingState()) {
@@ -195,7 +173,7 @@ void loop() {
     }
 
     // debug array to hold gyro results 
-    #ifdef MONITOR_GYRO
+    #if MONITOR_GYRO
     static float gyroResX[200];
     static float gyroResY[200];
     static float gyroResZ[200];
@@ -213,7 +191,7 @@ void loop() {
                 float dt = (nowUs - lastUpdateUs) * 1.0e-6f;
 
                 // store gyro results
-                #ifdef MONITOR_GYRO
+                #if MONITOR_GYRO
                 if(logGyro && gyroResIndex < 200) {
                     gyroResX[gyroResIndex] = imu.gx;
                     gyroResY[gyroResIndex] = imu.gy;
@@ -230,7 +208,7 @@ void loop() {
                 motionEstimator.update(imu,pose,dt);
 
                 const WandMotion &motion = motionEstimator.getMotion();
-                gestureRecognizer.update(imu,pose,motion,dt);
+                gestureRecognizer.update(imu,motion,dt);
 
                 static uint32_t lastRecognizedSequence = 0;
                 const GestureEvent& event = gestureRecognizer.getEvent();
@@ -245,9 +223,11 @@ void loop() {
                             wand.setFlashingLED(1,250,0,128,0);
 
                             // start gyro logging
-                            #ifdef MONITOR_GYRO
+                            #if MONITOR_GYRO
                             logGyro = true;
+                            #if ENABLE_SERIAL_DEBUG
                             Serial.println("Start Gyro Logging");
+                            #endif
                             #endif
                             break;
                         case WandGesture::ThrustOut:
@@ -269,10 +249,10 @@ void loop() {
                 const WandPose &pose = poseEstimator.getPose();
                 const WandMotion &motion = motionEstimator.getMotion();
             
-                wandPacket.magic       = WAND_PROTOCOL_MAGIC;
-                wandPacket.version     = WAND_PROTOCOL_VERSION;
-                wandPacket.sessionId   =  sessionId;
-                wandPacket.packetSequence    = packetSequence++;
+                wandPacket.magic = WAND_PROTOCOL_MAGIC;
+                wandPacket.version = WAND_PROTOCOL_VERSION;
+                wandPacket.sessionId = sessionId;
+                wandPacket.packetSequence = packetSequence++;
                 wandPacket.packetTimestampMs = millis();
                 wandPacket.mode = WandMode::Scene; // Legacy protocol field, ignored by panel
 
@@ -301,6 +281,7 @@ void loop() {
     
             // Debug printing - once a second so we don't fill the serial monitor too quickly
             // or full 50hz if pushing the button (not debounced)
+            #if ENABLE_SERIAL_DEBUG
             if ((digitalRead(BUTTON_PIN) == 0 && DEBUG_PRINT == 2) || (DEBUG_PRINT == 1 && poseUpdated && millis() - lastPrintMs >= 1000)) {
                 lastPrintMs = millis();
     
@@ -354,10 +335,6 @@ void loop() {
                 Serial.println(accelPitch);
                 Serial.print(F("predictedPitch: "));
                 Serial.println(predictedPitch);
-                Serial.print(F("rollDiffTrust: "));
-                Serial.println(rollDiffTrust);
-                Serial.print(F("pitchDiffTrust: "));
-                Serial.println(pitchDiffTrust);
                 Serial.print(F("accelRollTrust: "));
                 Serial.println(accelRollTrust);
                 Serial.print(F("accelPitchTrust: "));
@@ -366,6 +343,7 @@ void loop() {
                 Serial.println();
                 
             }
+            #endif
         }
         lastImuReadMs=millis();
     }
@@ -373,14 +351,16 @@ void loop() {
     if (DEBUG_PRINT == 3) {
         static uint32_t lastStatsMs = millis();
 
+        #if ENABLE_SERIAL_DEBUG
         if (millis() - lastStatsMs >= 5000) {
             lastStatsMs = millis();
             wandRadio.printStats();
         }
+        #endif
     }
 
     // print once 
-    #ifdef MONITOR_GYRO
+    #if MONITOR_GYRO
     if(logGyro && gyroResIndex == 200) {
         for (int i=0; i<200; i++) {
             Serial.print("Gx= "); Serial.print(gyroResX[i]); Serial.print("  ");

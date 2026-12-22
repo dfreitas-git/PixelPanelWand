@@ -5,37 +5,6 @@
  * Written by chatGPT -  Tested, tuned, and validated on PixelPanel 
  * hardware.   11/15/2026
  *
- * The recognizer combines three independent motion detectors: axial
- * acceleration/velocity for ThrustIn/Out, lateral acceleration for
- * translational swipes, and integrated Y/Z gyro rotation for wrist-flick
- * swipes. Candidates are evaluated concurrently rather than giving
- * either thrusts or swipes unconditional priority. Arbitration considers
- * axial versus lateral motion and rotational evidence to select the
- * most likely intended gesture. This is important because forceful
- * thrusts often contain lateral acceleration and some wrist rotation,
- * while wrist flicks can produce substantial axial acceleration due
- * to the IMU's position relative to the wrist pivot.
- *
- * Tuning deliberately separates candidate detection from gesture
- * qualification. THRUST_START_ACCEL must be low enough to capture the
- * initial acceleration (and therefore correct direction) of soft thrusts;
- * too high a value can cause the braking phase to be mistaken for an
- * opposite-direction thrust. THRUST_MIN_PEAK_VELOCITY rejects insignificant
- * axial movements. SWIPE_START_ACCEL, SWIPE_MIN_DELTA_V, and
- * SWIPE_ACCUMULATE_MS control translational swipe sensitivity, while
- * GYRO_START_RATE, GYRO_MIN_PEAK_RATE, and GYRO_MIN_ANGLE qualify
- * rotational swipes. Gyro-qualified swipes use gyro-derived direction;
- * acceleration-qualified swipes use lateral acceleration direction.
- * This distinction matters because an IMU behind the wrist pivot can
- * move opposite the wand tip during a wrist flick. Shared cooldown and
- * motion-settling requirements suppress duplicate/return-stroke events.
- *
- * Design priorities: reliable, low-latency thrusts for timing-sensitive
- * games; responsive swipes at arbitrary angles; tolerance for imperfect
- * wand alignment; and minimal false gestures during casual handling.
- * Thresholds are empirical tuning parameters, not physical constants.
- * Avoid changing individual thresholds without checking their effects
- * on both thrust and swipe recognition.
  */
 
 
@@ -48,8 +17,7 @@
 
 class GestureRecognizer {
 public:
-    void update(const IMUData& imu, const WandPose& pose,
-                const WandMotion& motion, float dt);
+    void update(const IMUData& imu, const WandMotion& motion, float dt);
     bool eventAvailable() const;
     const GestureEvent& getEvent() const { return event; }
 

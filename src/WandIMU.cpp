@@ -45,7 +45,7 @@ bool WandIMU::read(IMUData &data)
     float rawAy = imu.getAccelY_mss();
     float rawAz = imu.getAccelZ_mss();
 
-    // Apply accererometer calibration
+    // Apply accelerometer calibration
     data.ax = (rawAx - accelCal.biasX) * accelCal.scaleX;
     data.ay = (rawAy - accelCal.biasY) * accelCal.scaleY;
     data.az = (rawAz - accelCal.biasZ) * accelCal.scaleZ;
@@ -91,30 +91,6 @@ void WandIMU::captureAccelAverage(float &x, float &y, float &z)
     z = sz / CAL_ACCEL_SAMPLES;
 }
 
-void WandIMU::captureGyroAverage(float &x, float &y, float &z)
-{
-    double sx = 0.0;
-    double sy = 0.0;
-    double sz = 0.0;
-
-    // Important:
-    // use the MPU9250 library values directly here, not our corrected
-    // read() values, because we are determining the calibration itself.
-    for (uint16_t i = 0; i < CAL_GYRO_SAMPLES; i++) {
-
-        imu.readSensor();
-
-        sx += imu.getGyroX_rads();
-        sy += imu.getGyroY_rads();
-        sz += imu.getGyroZ_rads();
-
-        delay(CAL_SAMPLE_DELAY_MS);
-    }
-
-    x = sx / CAL_GYRO_SAMPLES;
-    y = sy / CAL_GYRO_SAMPLES;
-    z = sz / CAL_GYRO_SAMPLES;
-}
 
 void WandIMU::waitForButtonRelease(uint8_t buttonPin)
 {
@@ -152,7 +128,6 @@ void WandIMU::runAccelCalibration(uint8_t buttonPin)
 
     // Save copies or original to restore in case calibration fails
     AccelCalibration oldAccelCal = accelCal;
-    //GyroCalibration oldGyroCal = gyroCal;
 
     Serial.println();
     Serial.println(F("================================"));
@@ -280,8 +255,7 @@ void WandIMU::runAccelCalibration(uint8_t buttonPin)
 }
 
 // Always run a gyro bias check during power up
-void WandIMU::runGyroCalibration()
-{
+void WandIMU::runGyroCalibration() {
     float curGyroX, curGyroY, curGyroZ = 0.0f;
     imu.readSensor();
 
@@ -372,31 +346,6 @@ bool WandIMU::computeAccelCalibration(
     return true;
 }
 
-bool WandIMU::computeGyroCalibration(
-    float gyX, float gyY, float gyZ)
-{
-    GyroCalibration newCal;
-
-    newCal.biasX = gyX;
-    newCal.biasY = gyY;
-    newCal.biasZ = gyZ;
-
-    newCal.valid = true;
-
-
-    // Don't replace the current calibration unless the new one passes
-    // sanity checks.
-    GyroCalibration oldCal = gyroCal;
-    gyroCal = newCal;
-
-    if (!validateGyroCalibration()) {
-        gyroCal = oldCal;
-        return false;
-    }
-
-    return true;
-}
-
 
 bool WandIMU::validateAccelCalibration() const
 {
@@ -415,27 +364,6 @@ bool WandIMU::validateAccelCalibration() const
     }
 
     if (accelCal.scaleZ < 0.80f || accelCal.scaleZ > 1.20f) {
-        return false;
-    }
-
-    return true;
-}
-
-bool WandIMU::validateGyroCalibration() const
-{
-    if (!gyroCal.valid) {
-        return false;
-    }
-
-    // Fairly generous limits for now. Once we collect more real MPU9250
-    // calibration data, these can be tightened.
-    if (fabsf(gyroCal.biasX) > 0.10f) {
-        return false;
-    }
-    if (fabsf(gyroCal.biasY) > 0.10f) {
-        return false;
-    }
-    if (fabsf(gyroCal.biasZ) > 0.10f) {
         return false;
     }
 

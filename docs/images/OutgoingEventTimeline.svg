@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="432" viewBox="0 0 900 432" role="img" aria-labelledby="title desc">
+<title id="title">OutgoingEvents timeline</title><desc id="desc">Illustrative repeated event sequence across regular radio slots with one rejected submission, then the next event.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#60798e"/></marker>
+  <marker id="green" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#347353"/></marker>
+  <marker id="red" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ad4943"/></marker>
+  <marker id="x" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b74942"/></marker>
+  <marker id="y" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#347353"/></marker>
+  <marker id="z" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#25679c"/></marker>
+</defs>
+<style>text {font-family:system-ui,-apple-system,"Segoe UI",sans-serif; fill:#183149;} </style>
+<rect x="1" y="1" width="898" height="430" rx="14" fill="white" stroke="#c4cfd8" stroke-width="2"/>
+<text x="24" y="33" text-anchor="start" font-size="23" font-weight="700" style="fill:#183149">One queued event across multiple radio packets</text>
+<text x="24" y="56" text-anchor="start" font-size="15" font-weight="400" style="fill:#43596b">Example: a rejected submission does not count toward the four accepted repetitions.</text>
+<text x="90" y="95" text-anchor="middle" font-size="17" font-weight="700" style="fill:#43596b">0 ms</text>
+<rect x="25" y="108" width="130" height="142" rx="8" fill="#edf4ef" stroke="#b4c4b7" stroke-width="1.4"/>
+<text x="90" y="137" text-anchor="middle" font-size="16" font-weight="700" style="fill:#183149">Packet 100</text>
+<text x="90" y="167" text-anchor="middle" font-size="20" font-weight="700" style="fill:#183149">Event 7</text>
+<text x="90" y="199" text-anchor="middle" font-size="14" font-weight="600" style="fill:#43596b">Accepted 1/4</text>
+<text x="90" y="226" text-anchor="middle" font-size="14" font-weight="400" style="fill:#43596b">new sample</text>
+<text x="234" y="95" text-anchor="middle" font-size="17" font-weight="700" style="fill:#43596b">20 ms</text>
+<rect x="169" y="108" width="130" height="142" rx="8" fill="#edf4ef" stroke="#b4c4b7" stroke-width="1.4"/>
+<text x="234" y="137" text-anchor="middle" font-size="16" font-weight="700" style="fill:#183149">Packet 101</text>
+<text x="234" y="167" text-anchor="middle" font-size="20" font-weight="700" style="fill:#183149">Event 7</text>
+<text x="234" y="199" text-anchor="middle" font-size="14" font-weight="600" style="fill:#43596b">Accepted 2/4</text>
+<text x="234" y="226" text-anchor="middle" font-size="14" font-weight="400" style="fill:#43596b">new sample</text>
+<text x="378" y="95" text-anchor="middle" font-size="17" font-weight="700" style="fill:#43596b">40 ms</text>
+<rect x="313" y="108" width="130" height="142" rx="8" fill="#faeeee" stroke="#dcaaa7" stroke-width="1.4"/>
+<text x="378" y="137" text-anchor="middle" font-size="16" font-weight="700" style="fill:#183149">Packet 102</text>
+<text x="378" y="167" text-anchor="middle" font-size="20" font-weight="700" style="fill:#183149">Event 7</text>
+<text x="378" y="199" text-anchor="middle" font-size="14" font-weight="600" style="fill:#ad4943">Rejected</text>
+<text x="378" y="226" text-anchor="middle" font-size="14" font-weight="400" style="fill:#43596b">new sample</text>
+<text x="522" y="95" text-anchor="middle" font-size="17" font-weight="700" style="fill:#43596b">60 ms</text>
+<rect x="457" y="108" width="130" height="142" rx="8" fill="#edf4ef" stroke="#b4c4b7" stroke-width="1.4"/>
+<text x="522" y="137" text-anchor="middle" font-size="16" font-weight="700" style="fill:#183149">Packet 103</text>
+<text x="522" y="167" text-anchor="middle" font-size="20" font-weight="700" style="fill:#183149">Event 7</text>
+<text x="522" y="199" text-anchor="middle" font-size="14" font-weight="600" style="fill:#43596b">Accepted 3/4</text>
+<text x="522" y="226" text-anchor="middle" font-size="14" font-weight="400" style="fill:#43596b">new sample</text>
+<text x="666" y="95" text-anchor="middle" font-size="17" font-weight="700" style="fill:#43596b">80 ms</text>
+<rect x="601" y="108" width="130" height="142" rx="8" fill="#edf4ef" stroke="#b4c4b7" stroke-width="1.4"/>
+<text x="666" y="137" text-anchor="middle" font-size="16" font-weight="700" style="fill:#183149">Packet 104</text>
+<text x="666" y="167" text-anchor="middle" font-size="20" font-weight="700" style="fill:#183149">Event 7</text>
+<text x="666" y="199" text-anchor="middle" font-size="14" font-weight="600" style="fill:#43596b">Accepted 4/4</text>
+<text x="666" y="226" text-anchor="middle" font-size="14" font-weight="400" style="fill:#43596b">new sample</text>
+<text x="810" y="95" text-anchor="middle" font-size="17" font-weight="700" style="fill:#43596b">100 ms</text>
+<rect x="745" y="108" width="130" height="142" rx="8" fill="#f3eff8" stroke="#c7b9da" stroke-width="1.4"/>
+<text x="810" y="137" text-anchor="middle" font-size="16" font-weight="700" style="fill:#183149">Packet 105</text>
+<text x="810" y="167" text-anchor="middle" font-size="20" font-weight="700" style="fill:#183149">Event 8</text>
+<text x="810" y="199" text-anchor="middle" font-size="14" font-weight="600" style="fill:#43596b">Next event</text>
+<text x="810" y="226" text-anchor="middle" font-size="14" font-weight="400" style="fill:#43596b">new sample</text>
+<path d="M25 265 V278 H731 V265" fill="none" stroke="#60798e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="378" y="302" text-anchor="middle" font-size="17" font-weight="650" style="fill:#183149">Event 7 stays at the head until four accepted sends</text>
+<rect x="25" y="327" width="850" height="71" rx="8" fill="#f4f6f8" stroke="#b8c5d0" stroke-width="1.4"/>
+<text x="45" y="353" text-anchor="start" font-size="17" font-weight="650" style="fill:#183149">Receiver: eventSequence 7 identifies a single logical action.</text>
+<text x="45" y="378" text-anchor="start" font-size="16" font-weight="400" style="fill:#43596b">Later accepted copies are redundant. Event 8 identifies the next distinct action.</text>
+<text x="450.0" y="417" text-anchor="middle" font-size="14" font-weight="400" style="fill:#43596b">Acceptance is not a delivery acknowledgment. The numbers and sample timings above are illustrative.</text>
+</svg>

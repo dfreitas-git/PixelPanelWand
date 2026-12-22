@@ -27,10 +27,8 @@ void GestureRecognizer::lockout(uint32_t now)
     gyroSettledSinceMs = 0;
 }
 
-void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
-                               const WandMotion& motion, float dt)
-{
-    (void)pose;
+void GestureRecognizer::update(const IMUData& imu,  const WandMotion& motion, float dt) {
+
     const uint32_t now = millis();
     if (dt <= 0.0f || dt > 0.1f) return;
 
@@ -77,29 +75,28 @@ void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
             gyroInitialUp = imu.gy / gyroRate;
             gyroRightAngle = imu.gz * dt;
             gyroUpAngle = imu.gy * dt;
-#if GESTURE_DIAGNOSTICS >= 2
+            #if GESTURE_DIAGNOSTICS >= 2
             Serial.printf("GYRO START rate=%.2f heading=%.1f\n",
                           gyroRate, atan2f(imu.gy, imu.gz) * 180.0f / PI);
-#endif
+            #endif
         }
     } else {
         if (gyroRate > gyroPeakRate) gyroPeakRate = gyroRate;
-        const float alongInitial = imu.gz * gyroInitialRight +
-                                   imu.gy * gyroInitialUp;
+        const float alongInitial = imu.gz * gyroInitialRight + imu.gy * gyroInitialUp;
         if (alongInitial < -GYRO_SETTLE_RATE) {
-#if GESTURE_DIAGNOSTICS >= 2
+            #if GESTURE_DIAGNOSTICS >= 2
             Serial.println("GYRO REJECT reversal");
-#endif
+            #endif
             gyroTracking = false;
         } else {
             gyroRightAngle += imu.gz * dt;
             gyroUpAngle += imu.gy * dt;
             if (now - gyroStartMs >= GYRO_MAX_TIME_MS) {
-#if GESTURE_DIAGNOSTICS >= 2
+                #if GESTURE_DIAGNOSTICS >= 2
                 Serial.printf("GYRO REJECT timeout peak=%.2f angle=%.1f\n",
                               gyroPeakRate,
                               hypotf(gyroRightAngle, gyroUpAngle) * 180.0f / PI);
-#endif
+                #endif
                 gyroTracking = false;
             }
         }
@@ -108,25 +105,22 @@ void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
     // Start thrust on the initial axial acceleration, not on braking.
     // The modest axial/lateral ratio rejects obviously sideways movements
     // but tolerates substantial lateral acceleration during hard thrusts.
-    if (!thrustTracking && axialAccel >= THRUST_START_ACCEL &&
-        axialAccel >= THRUST_START_AXIAL_RATIO * lateralAccel) {
+    if (!thrustTracking && axialAccel >= THRUST_START_ACCEL && axialAccel >= THRUST_START_AXIAL_RATIO * lateralAccel) {
         thrustTracking = true;
         thrustDirection = (motion.ax >= 0.0f) ? 1 : -1;
         thrustStartMs = now;
         thrustPeakVelocity = 0.0f;
-#if GESTURE_DIAGNOSTICS >= 2
+        #if GESTURE_DIAGNOSTICS >= 2
         Serial.printf("THRUST START dir=%s ax=%.2f lat=%.2f gyro=%.2f\n",
                       thrustDirection > 0 ? "IN" : "OUT",
                       motion.ax, lateralAccel, gyroRate);
-#endif
+        #endif
     }
 
     const float accelDV = hypotf(accelRightDV, accelUpDV);
     const float gyroAngle = hypotf(gyroRightAngle, gyroUpAngle);
-    const bool gyroQualified = gyroTracking &&
-        gyroPeakRate >= GYRO_MIN_PEAK_RATE && gyroAngle >= GYRO_MIN_ANGLE;
-    const bool accelComplete = accelTracking &&
-        now - accelStartMs >= SWIPE_ACCUMULATE_MS;
+    const bool gyroQualified = gyroTracking && gyroPeakRate >= GYRO_MIN_PEAK_RATE && gyroAngle >= GYRO_MIN_ANGLE;
+    const bool accelComplete = accelTracking && now - accelStartMs >= SWIPE_ACCUMULATE_MS;
     const bool accelQualified = accelComplete && accelDV >= SWIPE_MIN_DELTA_V;
 
     // 2. A fully qualified rotational swipe wins. This is what prevents a
@@ -134,11 +128,11 @@ void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
     // turning into a false thrust. Use gyro direction, never accel direction.
     if (gyroQualified) {
         const float direction = atan2f(gyroUpAngle, gyroRightAngle);
-#if GESTURE_DIAGNOSTICS >= 1
+        #if GESTURE_DIAGNOSTICS >= 1
         Serial.printf("SWIPE trigger=GYRO direction=GYRO heading=%.1f accelDV=%.3f gyroAngle=%.1f gyroPeak=%.2f\n",
                       direction * 180.0f / PI, accelDV,
                       gyroAngle * 180.0f / PI, gyroPeakRate);
-#endif
+        #endif
         emitGesture(WandGesture::Swipe, direction);
         lockout(now);
         return;
@@ -150,11 +144,11 @@ void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
         if (accelQualified) {
             if (!thrustTracking) {
                 const float direction = atan2f(accelUpDV, accelRightDV);
-#if GESTURE_DIAGNOSTICS >= 1
+                #if GESTURE_DIAGNOSTICS >= 1
                 Serial.printf("SWIPE trigger=ACCEL direction=ACCEL heading=%.1f accelDV=%.3f gyroAngle=%.1f gyroPeak=%.2f\n",
                               direction * 180.0f / PI, accelDV,
                               gyroAngle * 180.0f / PI, gyroPeakRate);
-#endif
+                #endif
                 emitGesture(WandGesture::Swipe, direction);
                 lockout(now);
                 return;
@@ -163,15 +157,15 @@ void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
                 accelSwipePending = true;
                 pendingSwipeDirection = atan2f(accelUpDV, accelRightDV);
                 pendingSwipeDV = accelDV;
-#if GESTURE_DIAGNOSTICS >= 2
+                #if GESTURE_DIAGNOSTICS >= 2
                 Serial.printf("ACCEL SWIPE DEFERRED dV=%.3f (thrust candidate active)\n",
                               accelDV);
-#endif
+                #endif
             }
         } else {
-#if GESTURE_DIAGNOSTICS >= 2
+            #if GESTURE_DIAGNOSTICS >= 2
             Serial.printf("ACCEL REJECT dV=%.3f\n", accelDV);
-#endif
+            #endif
         }
         accelTracking = false;
         accelRightDV = accelUpDV = 0.0f;
@@ -190,25 +184,25 @@ void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
             if (thrustPeakVelocity >= THRUST_MIN_PEAK_VELOCITY) {
                 const WandGesture gesture = thrustDirection > 0
                     ? WandGesture::ThrustIn : WandGesture::ThrustOut;
-#if GESTURE_DIAGNOSTICS >= 1
+                #if GESTURE_DIAGNOSTICS >= 1
                 Serial.printf("THRUST %s peakV=%.3f gyroRate=%.2f gyroAngle=%.1f deferredSwipe=%d\n",
                               thrustDirection > 0 ? "IN" : "OUT",
                               thrustPeakVelocity, gyroRate,
                               gyroAngle * 180.0f / PI,
                               accelSwipePending ? 1 : 0);
-#endif
+                #endif
                 emitGesture(gesture);
                 lockout(now);
                 return;
             }
-#if GESTURE_DIAGNOSTICS >= 2
+            #if GESTURE_DIAGNOSTICS >= 2
             Serial.printf("THRUST REJECT peakV=%.3f\n", thrustPeakVelocity);
-#endif
+            #endif
             thrustTracking = false;
         } else if (now - thrustStartMs >= THRUST_MAX_THRUST_MS) {
-#if GESTURE_DIAGNOSTICS >= 2
+            #if GESTURE_DIAGNOSTICS >= 2
             Serial.printf("THRUST TIMEOUT peakV=%.3f\n", thrustPeakVelocity);
-#endif
+            #endif
             thrustTracking = false;
         }
     }
@@ -216,10 +210,10 @@ void GestureRecognizer::update(const IMUData& imu, const WandPose& pose,
     // A deferred accel swipe gets a chance if the competing thrust fails.
     // Do not silently discard a real translation swipe.
     if (!thrustTracking && accelSwipePending) {
-#if GESTURE_DIAGNOSTICS >= 1
+        #if GESTURE_DIAGNOSTICS >= 1
         Serial.printf("SWIPE trigger=ACCEL direction=ACCEL heading=%.1f accelDV=%.3f (deferred)\n",
                       pendingSwipeDirection * 180.0f / PI, pendingSwipeDV);
-#endif
+        #endif
         emitGesture(WandGesture::Swipe, pendingSwipeDirection);
         lockout(now);
     }

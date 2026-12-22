@@ -12,11 +12,9 @@ struct WandMotion {
     float ay;
     float az;
 
-    // horizontal acceleratoin
+    // horizontal acceleration
     float aRight;
     float aUp;
-    float aLeft;
-    float aDown;
     
     // Velocity
     float vx;
@@ -36,7 +34,6 @@ private:
     float gainX = 1.0f;
     float gainY = 1.0f;
     float gainZ = 1.0f;
-    float damping = 0.9f;
 
     WandMotion motion{};
 };

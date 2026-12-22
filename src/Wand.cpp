@@ -1,10 +1,6 @@
 
 #include "Wand.h"
 
-
-void Wand::updateContinuousState(const IMUData& imu, const WandPose& pose, const WandMotion& motion, float dt) {
-}
-
 void Wand::updateLED(){
     uint8_t R;
     uint8_t G;
@@ -13,7 +9,9 @@ void Wand::updateLED(){
         if(millis() > nextFlash) {
             if(ledOn) {
                 ledOn=false;
-                setLED(0,0,0);
+                R= 0;
+                G= 0;
+                B= 0;
                 ledFlashCount--;
                 if(ledFlashCount <= 0) {
                     flashing=false;

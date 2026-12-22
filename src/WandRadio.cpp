@@ -15,18 +15,24 @@ bool WandRadio::begin(const uint8_t panelMac[6]) {
     // ESP-NOW can operate through the station interface.
     WiFi.mode(WIFI_STA);
 
+    #if ENABLE_SERIAL_DEBUG
     Serial.print("Wand WiFi MAC: ");
     Serial.println(WiFi.macAddress());
+    #endif
 
     // Initialize ESP-NOW.
     if (esp_now_init() != ESP_OK) {
+        #if ENABLE_SERIAL_DEBUG
         Serial.println("ESP-NOW initialization failed.");
+        #endif
         return false;
     }
 
     // Optional, but very useful while bringing the link up.
     if (esp_now_register_send_cb(onDataSent) != ESP_OK) {
+        #if ENABLE_SERIAL_DEBUG
         Serial.println("ESP-NOW send callback registration failed.");
+        #endif
         return false;
     }
 
@@ -39,11 +45,15 @@ bool WandRadio::begin(const uint8_t panelMac[6]) {
     peerInfo.encrypt = false;
 
     if (esp_now_add_peer(&peerInfo) != ESP_OK) {
+        #if ENABLE_SERIAL_DEBUG
         Serial.println("Failed to add PixelPanel ESP-NOW peer.");
+        #endif
         return false;
     }
     initialized = true;
+    #if ENABLE_SERIAL_DEBUG
     Serial.println("ESP-NOW initialized.");
+    #endif
     return true;
 }
 
@@ -62,17 +72,21 @@ bool WandRadio::send(const WandPacket &wandPacket) {
         ++txRejected_;
     }
 
+    #if ENABLE_SERIAL_DEBUG
     if (DEBUG_PRINT == 4 && result != ESP_OK) {
         Serial.printf("%lu ESP-NOW: %s (0x%x)\n", millis(),
                   esp_err_to_name(result), static_cast<unsigned>(result));
     }
+    #endif
 
     return result == ESP_OK;
 }
 
 void WandRadio::printLocalMac() const {
+    #if ENABLE_SERIAL_DEBUG
     Serial.print("Local MAC: ");
     Serial.println(WiFi.macAddress());
+    #endif
 }
 
 void WandRadio::onDataSent( const uint8_t *macAddr, esp_now_send_status_t status) {
@@ -95,9 +109,11 @@ void WandRadio::printStats() const {
         ? 100.0f * delivered / completed
         : 0.0f;
 
+    #if ENABLE_SERIAL_DEBUG
     Serial.printf(
         "TX: accepted=%lu rejected=%lu "
         "delivered=%lu failed=%lu success=%.2f%%\n",
         accepted, rejected, delivered, failed,
         successRate);
+    #endif
 }

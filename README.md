@@ -141,7 +141,7 @@ The current `platformio.ini` has the pinned Espressif platform version and libra
 Note that MyLibraries is a separate git repository that has been tagged.  After creating your
 local git repository with git init, you can use "git checkout \<tag-version\>" to populate 
 the MyLibraries files.
-Preserve these known-working local toolchain and librarie versions when reproducing the build, especially
+Preserve these known-working local toolchain and library versions when reproducing the build, especially
 because the firmware uses the channel-based Arduino LEDC API and the older ESP-NOW send-callback signature.
 
 ## Credits
